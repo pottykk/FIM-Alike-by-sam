@@ -1,0 +1,206 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fun Math Games - By Samarth Chowdhary</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(120deg, #d0f0ff, #f8fbff);
+    color: #222;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: #2a9df4;
+    color: white;
+    padding: 20px;
+    font-size: 1.5em;
+    font-weight: bold;
+  }
+  .container {
+    max-width: 900px;
+    margin: 20px auto;
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  }
+  h2 {
+    color: #2a9df4;
+  }
+  button {
+    background: #2a9df4;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+  button:hover {
+    background: #1e7fc7;
+  }
+  input[type="number"] {
+    padding: 8px;
+    font-size: 1em;
+    width: 80px;
+    text-align: center;
+  }
+  .game-section {
+    display: none;
+  }
+  .active {
+    display: block;
+  }
+  footer {
+    margin-top: 40px;
+    padding: 15px;
+    background: #f0f0f0;
+    border-top: 2px solid #ddd;
+    font-size: 14px;
+  }
+  .game-buttons {
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>🎮 Fun Math Games</header>
+
+<div class="container">
+  <div class="game-buttons">
+    <button onclick="showGame('quizGame')">➕➖ Arithmetic Game</button>
+    <button onclick="showGame('memoryGame')">🧠 Memory Numbers</button>
+  </div>
+
+  <!-- Arithmetic Game -->
+  <div id="quizGame" class="game-section active">
+    <h2>Quick Addition & Subtraction!</h2>
+    <p id="question">Press "Start Game" to begin</p>
+    <input type="number" id="userAnswer" placeholder="Answer">
+    <div>
+      <button onclick="checkAnswer()">Submit</button>
+      <button onclick="nextQuestion()">Next</button>
+      <button onclick="startGame()">Start Game</button>
+    </div>
+    <p id="scoreDisplay">Score: 0</p>
+    <p id="feedback"></p>
+  </div>
+
+  <!-- Memory Game -->
+  <div id="memoryGame" class="game-section">
+    <h2>Memory Challenge</h2>
+    <p>Watch the number sequence carefully, then type it in correctly!</p>
+    <p id="sequenceDisplay">Press "Start" to begin.</p>
+    <input type="text" id="memoryInput" placeholder="Enter sequence" />
+    <div>
+      <button onclick="checkMemory()">Submit</button>
+      <button onclick="startMemory()">Start</button>
+    </div>
+    <p id="memoryScore">Level: 0</p>
+    <p id="memoryFeedback"></p>
+  </div>
+</div>
+
+<footer>
+  Made by <strong>Samarth Chowdhary</strong> class 7b
+</footer>
+
+<script>
+// -------- SWITCHING GAMES --------
+function showGame(gameId) {
+  document.querySelectorAll('.game-section').forEach(section => {
+    section.classList.remove('active');
+  });
+  document.getElementById(gameId).classList.add('active');
+}
+
+// -------- ARITHMETIC GAME --------
+let num1, num2, operator, correctAnswer, score = 0;
+
+function startGame() {
+  score = 0;
+  document.getElementById('scoreDisplay').textContent = "Score: 0";
+  nextQuestion();
+}
+
+function nextQuestion() {
+  const operators = ['+', '-'];
+  operator = operators[Math.floor(Math.random() * operators.length)];
+  num1 = Math.floor(Math.random() * 20) + 1;
+  num2 = Math.floor(Math.random() * 20) + 1;
+
+  // Prevent negative results
+  if (operator === '-' && num2 > num1) {
+    [num1, num2] = [num2, num1];
+  }
+
+  correctAnswer = operator === '+' ? num1 + num2 : num1 - num2;
+  document.getElementById('question').textContent = `${num1} ${operator} ${num2} = ?`;
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('userAnswer').value = '';
+  document.getElementById('userAnswer').focus();
+}
+
+function checkAnswer() {
+  const userAns = Number(document.getElementById('userAnswer').value);
+  const feedback = document.getElementById('feedback');
+
+  if (userAns === correctAnswer) {
+    feedback.textContent = "✅ Correct!";
+    feedback.style.color = "green";
+    score++;
+  } else {
+    feedback.textContent = `❌ Wrong! The answer was ${correctAnswer}`;
+    feedback.style.color = "red";
+  }
+  document.getElementById('scoreDisplay').textContent = `Score: ${score}`;
+}
+
+// -------- MEMORY GAME --------
+let memoryLevel = 0;
+let sequence = '';
+
+function startMemory() {
+  memoryLevel = 1;
+  nextSequence();
+}
+
+function nextSequence() {
+  sequence = '';
+  for (let i = 0; i < memoryLevel; i++) {
+    sequence += Math.floor(Math.random() * 9) + 1;
+  }
+  const seqDisplay = document.getElementById('sequenceDisplay');
+  seqDisplay.textContent = sequence;
+  document.getElementById('memoryFeedback').textContent = '';
+  document.getElementById('memoryInput').value = '';
+  setTimeout(() => { seqDisplay.textContent = "Now type the sequence!"; }, 1500);
+}
+
+function checkMemory() {
+  const userInput = document.getElementById('memoryInput').value.trim();
+  const feedback = document.getElementById('memoryFeedback');
+
+  if (userInput === sequence) {
+    feedback.textContent = "✅ Correct! Next level!";
+    feedback.style.color = "green";
+    memoryLevel++;
+    document.getElementById('memoryScore').textContent = `Level: ${memoryLevel}`;
+    setTimeout(nextSequence, 1000);
+  } else {
+    feedback.textContent = `❌ Wrong! The correct sequence was ${sequence}`;
+    feedback.style.color = "red";
+    memoryLevel = 0;
+    document.getElementById('memoryScore').textContent = `Level: 0`;
+  }
+}
+</script>
+
+</body>
+</html>
